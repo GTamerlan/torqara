@@ -7,15 +7,16 @@
   <meta name="description" content="Explore crowded Earth orbit, contactless detumbling, an imagined microgravity experiment, proposed arm CAD and a concept rocket launch. Illustrative animation, not validated satellite dynamics.">
   <title>Vyper Space — Control without contact</title>
   <link rel="icon" href="assets/vyper/favicon.png?v=20261026" type="image/png" sizes="2048x2048">
-  <link rel="preload" href="assets/vyper/orbital-dawn.jpg" as="image">
+  <link rel="preload" href="assets/films/film-hero-poster.webp" as="image" type="image/webp" media="(orientation: landscape)" fetchpriority="high">
+  <link rel="preload" href="assets/films/film-hero-poster-portrait.webp" as="image" type="image/webp" media="(orientation: portrait)" fetchpriority="high">
   <link rel="stylesheet" href="site.css?v=orbit-3">
   <link rel="stylesheet" href="vyper.css?v=brand-16">
   <link rel="stylesheet" href="hero.css?v=brand-14">
-  <link rel="stylesheet" href="films.css?v=films-4">
+  <link rel="stylesheet" href="films.css?v=films-2">
   <script src="site.js?v=orbit-3" defer></script>
   <script src="analytics.js?v=1" defer></script>
   <script type="module" src="home.js?v=brand-11"></script>
-  <script src="films.js?v=films-4" defer></script>
+  <script src="films.js?v=films-3" defer></script>
   <noscript><style>.journey-load,.journey-side,.journey-bottom,.journey-explore{display:none}</style></noscript>
 </head>
 <body class="vyper-home orbit-home">
@@ -27,40 +28,21 @@
   </header>
   <main id="main">
     <section class="horizon-intro" aria-labelledby="opening-title">
+      <div class="hero-film" aria-hidden="true">
+        <picture>
+          <source media="(orientation: portrait)" srcset="assets/films/film-hero-poster-portrait.webp" type="image/webp">
+          <source media="(orientation: portrait)" srcset="assets/films/film-hero-poster-portrait.jpg">
+          <source srcset="assets/films/film-hero-poster.webp" type="image/webp">
+          <img src="assets/films/film-hero-poster.jpg" alt="" fetchpriority="high">
+        </picture>
+        <video muted playsinline loop preload="none" tabindex="-1" disablepictureinpicture disableremoteplayback data-landscape="assets/films/film-hero-1080" data-small="assets/films/film-hero-720" data-portrait="assets/films/film-hero-portrait"></video>
+      </div>
       <div class="horizon-copy">
         <h1 id="opening-title">Orbit is<br>already crowded.</h1>
         <a class="journey-begin" href="whitepaper.html">Read the whitepaper</a>
       </div>
-      <button class="film-card" type="button" aria-haspopup="dialog" aria-label="Play the concept animation, 23 seconds">
-        <span class="film-card-frame">
-          <picture>
-            <source srcset="assets/films/film-hero-poster.webp" type="image/webp">
-            <img src="assets/films/film-hero-poster.jpg" alt="" width="1920" height="1080" decoding="async">
-          </picture>
-          <span class="film-play" aria-hidden="true"><svg viewBox="0 0 10 10" focusable="false"><path d="M2.6 1.2v7.6L9 5z" fill="currentColor"/></svg></span>
-        </span>
-        <span class="film-card-label"><span>Concept animation</span><span class="film-card-time">0:23</span></span>
-      </button>
+      <p class="film-note">Concept animation.</p>
     </section>
-    <dialog class="film-player" aria-label="Concept animation">
-      <div class="film-player-bar">
-        <p>Concept animation.</p>
-        <button class="film-close" type="button" aria-label="Close the film">&times;</button>
-      </div>
-      <div class="film-stage is-paused">
-        <video playsinline muted preload="none" tabindex="-1" disablepictureinpicture disableremoteplayback poster="assets/films/film-hero-poster.jpg" data-poster-portrait="assets/films/film-hero-poster-portrait.jpg" data-landscape="assets/films/film-hero-1080" data-small="assets/films/film-hero-720" data-portrait="assets/films/film-hero-portrait"></video>
-        <button class="film-play film-big" type="button" aria-label="Play"><svg viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.6 1.2v7.6L9 5z" fill="currentColor"/></svg></button>
-        <div class="film-controls">
-          <button class="film-toggle" type="button" aria-label="Play">
-            <svg class="icon-play" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor"/></svg>
-            <svg class="icon-pause" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 1.2h2.2v7.6H2zM5.8 1.2H8v7.6H5.8z" fill="currentColor"/></svg>
-          </button>
-          <input class="film-seek" type="range" min="0" max="23" step="0.01" value="0" aria-label="Position in the film">
-          <span class="film-time" aria-hidden="true">0:00 / 0:23</span>
-          <button class="film-fullscreen" type="button" aria-label="Full screen"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 4.5V1h3.5M7.5 1H11v3.5M11 7.5V11H7.5M4.5 11H1V7.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
-        </div>
-      </div>
-    </dialog>
     <section class="orbital-journey" id="mission" aria-label="An illustrative journey from crowded Earth orbit to the laboratory, launch and orbital detumbling">
       <div class="journey-stage">
         <div class="journey-fallback" aria-hidden="true"></div>
