@@ -199,12 +199,3 @@ html.journey-exploring .journey-stage .journey-shade{background:linear-gradient(
  .costs-head > p { font-size: 14px; }
  .costs-grid { grid-template-columns: 1fr; gap: 36px; }
 }
-
-/* Announcement bar: sits above the nav at the top of the page and slides away once the visitor scrolls. */
-.announce-bar{position:fixed;z-index:30;top:0;left:0;right:0;height:36px;margin:0;padding:0 16px;display:flex;align-items:center;justify-content:center;color:#f4f6f9;font-size:12.5px;font-weight:400;letter-spacing:.01em;line-height:1.2;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04)),rgba(20,26,36,.34);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.05),0 8px 28px rgba(0,0,0,.18);text-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .3s ease,opacity .3s ease}
-.has-announce .site-header.site-header{transition:background .3s ease,border-color .3s ease,top .3s ease}
-.has-announce .site-header.site-header:not(.is-scrolled){top:52px}
-.has-announce:has(.site-header.is-scrolled) .announce-bar{transform:translateY(-100%);opacity:0;visibility:hidden;transition:transform .3s ease,opacity .3s ease,visibility 0s .3s}
-@media(max-width:920px){.has-announce .site-header.site-header:not(.is-scrolled){top:48px}.has-announce .site-header:not(.is-scrolled) .nav-links{max-height:calc(100svh - 140px)}}
-@media(max-width:360px){.announce-bar{font-size:11px}}
-@media(prefers-reduced-motion:reduce){.announce-bar,.has-announce .site-header.site-header{transition:none}}
