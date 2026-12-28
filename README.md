@@ -43,6 +43,8 @@ The Arm v2 files originate from the user-supplied `detumbler-arm-v2.zip` (SHA-25
 
 `assets/bench/` holds renders of the Vyper bench rig design (rev 0.2): its turntable (`bench-rig-turn.mp4`, `bench-rig-turn-720.mp4` for phones, and its poster), a still of each test point, the target box in its two rings and the magnet head. They come from the design, not photographs; the rig has not been built yet.
 
+`assets/bench/lab/` holds four short clips filmed in the lab, shown under “In the lab” on `bench-test.html`: the vision software tracking the target (`lab-tracking.mp4`, a screen recording cropped to the app window), the arm, an aluminum target on its stand and the magnet head, each with a poster. They are re-encoded from the team's own recordings with the audio and metadata removed. They show early hardware, not the rendered bench rig.
+
 The homepage orbital installation is an artistic adaptation of seven supplied arm components, with named ground pedestal and leveling hardware omitted at runtime. The source GLBs are unchanged. The surrounding carrier, satellites, damage and placement are original illustrative geometry, not flight-qualified CAD. Transverse N/S markers on the rotor turn about the shaft so the depicted dipole changes direction. The field and current lines are explanatory graphics; the target's apparent slowdown is a scripted presentation, not computed magnetic torque. There is no physical elapsed-time or braking-efficacy claim. Whether a real rotating field brakes or accelerates a target depends on its relative motion, geometry and control.
 
 ## Scope and findings
