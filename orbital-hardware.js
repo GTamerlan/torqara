@@ -1,13 +1,12 @@
 /**
  * Vyper Space orbital story hardware.
- * Artistic orbital carriers and derelicts surround the supplied ground-test arm.
- * No flight design or dynamic performance is implied. Original GLB files remain
- * unchanged; ground pedestal / leveling-foot meshes are omitted from the carrier.
+ * Artistic orbital carriers and derelicts surround an arm modeled on our lab
+ * hardware, carrying the supplied CAD magnet rotor. No flight design or dynamic
+ * performance is implied. Original GLB files remain unchanged.
  */
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 
-const ARM_NAMES = ['ARM_BASE', 'ARM_L1_TURRET', 'ARM_L2_UPPER', 'ARM_L3_FOREARM', 'ARM_L4_FORK', 'ARM_L5_HEAD', 'ARM_L6_ROTOR'];
 const ARM_URL = new URL('./assets/viper/cad/', import.meta.url);
 const textureCache = new WeakMap();
 
@@ -169,37 +168,122 @@ export function createSatellite(THREE,{variant=0,damaged=false,scale=1,selected=
   return group;
 }
 
-async function loadArm(THREE) {
-  const loader=new GLTFLoader(), components={};
+// The magnet rotor is still the supplied CAD part.
+async function loadRotor(THREE) {
+  const loader=new GLTFLoader();
   const conversion=new THREE.Matrix4().set(1,0,0,0,0,0,-1,0,0,1,0,0,0,0,0,1);
-  await Promise.all(ARM_NAMES.map(async name=>{
-    const gltf=await loader.loadAsync(new URL(`${name}.glb`,ARM_URL).href);
-    gltf.scene.updateMatrixWorld(true);
-    const part=new THREE.Group();part.name=name;part.matrixAutoUpdate=false;
-    const orientation=new THREE.Group();orientation.matrixAutoUpdate=false;orientation.matrix.copy(conversion);
-    const batches=new Map(), originals=new Set();
-    gltf.scene.traverse(object=>{
-      if(!object.isMesh)return;
-      // Original named ground support hardware does not belong on the orbital carrier.
-      let ancestor=object, omit=false;
-      while(ancestor&&ancestor!==gltf.scene){if(/^(pedestal_|leveling_foot_|plate_to_pedestal)/.test(ancestor.name))omit=true;ancestor=ancestor.parent;}
-      if(omit)return;
-      const material=object.material;
-      if(Array.isArray(material)) throw new Error('Unexpected multi-material CAD surface');
-      material.roughness=Math.min(material.roughness??.6,.7);
-      if(material.transparent||material.opacity<.99)material.depthWrite=false;
-      if(!batches.has(material.uuid))batches.set(material.uuid,{material,geometries:[]});
-      batches.get(material.uuid).geometries.push(object.geometry.clone().applyMatrix4(object.matrixWorld));
-      originals.add(object.geometry);
-    });
-    for(const {material,geometries} of batches.values()) {
-      const geometry=mergeGeometries(geometries,false);
-      if(!geometry)throw new Error('CAD geometry batching failed');
-      orientation.add(new THREE.Mesh(geometry,material));geometries.forEach(g=>g.dispose());
-    }
-    originals.forEach(g=>g.dispose());part.add(orientation);components[name]=part;
-  }));
-  return components;
+  const gltf=await loader.loadAsync(new URL('ARM_L6_ROTOR.glb',ARM_URL).href);
+  gltf.scene.updateMatrixWorld(true);
+  const part=new THREE.Group();part.name='ARM_L6_ROTOR';part.matrixAutoUpdate=false;
+  const orientation=new THREE.Group();orientation.matrixAutoUpdate=false;orientation.matrix.copy(conversion);
+  const batches=new Map(), originals=new Set();
+  gltf.scene.traverse(object=>{
+    if(!object.isMesh)return;
+    const material=object.material;
+    if(Array.isArray(material)) throw new Error('Unexpected multi-material CAD surface');
+    material.roughness=Math.min(material.roughness??.6,.7);
+    if(material.transparent||material.opacity<.99)material.depthWrite=false;
+    if(!batches.has(material.uuid))batches.set(material.uuid,{material,geometries:[]});
+    batches.get(material.uuid).geometries.push(object.geometry.clone().applyMatrix4(object.matrixWorld));
+    originals.add(object.geometry);
+  });
+  for(const {material,geometries} of batches.values()) {
+    const geometry=mergeGeometries(geometries,false);
+    if(!geometry)throw new Error('CAD geometry batching failed');
+    orientation.add(new THREE.Mesh(geometry,material));geometries.forEach(g=>g.dispose());
+  }
+  originals.forEach(g=>g.dispose());part.add(orientation);
+  return part;
+}
+
+/**
+ * The arm as it stands in our lab: a white tubular arm with orange-ringed joint
+ * caps on a black column, carrying a black open-frame magnet head. Modeled here
+ * from the lab footage, in the supplied CAD's frame (millimetres, Z up) and on its
+ * joint positions, so the scenes pose it exactly as before. Illustrative geometry,
+ * not measured CAD.
+ */
+function buildLabArm(THREE) {
+  const white=new THREE.MeshStandardMaterial({color:0xe9e7e2,metalness:.04,roughness:.4});
+  const band=new THREE.MeshStandardMaterial({color:0x8d9299,metalness:.35,roughness:.5});
+  const black=new THREE.MeshStandardMaterial({color:0x101114,metalness:.25,roughness:.62});
+  const steel=new THREE.MeshStandardMaterial({color:0xb9bec4,metalness:.85,roughness:.3});
+  const motor=new THREE.MeshStandardMaterial({color:0x41454b,metalness:.7,roughness:.42});
+  const glow=new THREE.MeshStandardMaterial({color:0xff4f1c,emissive:0xff3a0c,emissiveIntensity:.55,metalness:0,roughness:.5});
+  const up=new THREE.Vector3(0,1,0);
+  // A cylinder from a to b; ra and rb are the radii at each end.
+  function tube(parent,a,b,ra,rb,material,segments=36) {
+    const start=new THREE.Vector3(...a),delta=new THREE.Vector3(...b).sub(start);
+    const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rb,ra,delta.length(),segments),material);
+    mesh.position.copy(start).addScaledVector(delta,.5);mesh.quaternion.setFromUnitVectors(up,delta.clone().normalize());parent.add(mesh);return mesh;
+  }
+  function ball(parent,at,radius,material) {
+    const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,32,20),material);mesh.position.set(...at);parent.add(mesh);return mesh;
+  }
+  function slab(parent,min,max,material) {
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(max[0]-min[0],max[1]-min[1],max[2]-min[2]),material);
+    mesh.position.set((min[0]+max[0])/2,(min[1]+max[1])/2,(min[2]+max[2])/2);parent.add(mesh);return mesh;
+  }
+  // The flat joint cap with its orange light ring, facing along Y.
+  function cap(parent,x,y,z,radius,side) {
+    tube(parent,[x,y,z],[x,y+side*5,z],radius-9,radius-9,white);
+    tube(parent,[x,y-side*1,z],[x,y+side*3,z],radius,radius,glow);
+  }
+  const parts={};
+  const part=name=>{const group=new THREE.Group();group.name=name;parts[name]=group;return group;};
+
+  const base=part('ARM_BASE');
+  slab(base,[-118,-118,0],[118,118,10],black);
+  for(const x of [-96,96])for(const y of [-96,96])tube(base,[x,y,10],[x,y,16],8,8,steel,12);
+  tube(base,[0,0,10],[0,0,92],66,62,black);
+  tube(base,[0,0,92],[0,0,100],63,63,band);
+
+  const turret=part('ARM_L1_TURRET');
+  tube(turret,[0,0,100],[0,0,200],60,60,white);
+  tube(turret,[0,-64,200],[0,60,200],60,60,white);
+  cap(turret,0,-64,200,60,-1);
+
+  const upper=part('ARM_L2_UPPER');
+  tube(upper,[0,60,200],[0,68,200],61,61,band);
+  tube(upper,[0,68,200],[0,176,200],60,60,white);
+  cap(upper,0,176,200,60,1);
+  tube(upper,[0,122,200],[0,122,700],47,43,white);
+  tube(upper,[0,68,700],[0,176,700],52,52,white);
+  cap(upper,0,176,700,52,1);
+
+  const forearm=part('ARM_L3_FOREARM');
+  tube(forearm,[0,60,700],[0,68,700],53,53,band);
+  tube(forearm,[0,-60,700],[0,60,700],52,52,white);
+  cap(forearm,0,-60,700,52,-1);
+  tube(forearm,[0,0,700],[118,0,700],44,44,white);
+
+  const fork=part('ARM_L4_FORK');
+  tube(fork,[118,0,700],[128,0,700],45,45,band);
+  tube(fork,[128,0,700],[392,0,700],44,39,white);
+  ball(fork,[400,0,700],41,white);
+  tube(fork,[400,-44,700],[400,44,700],41,41,white);
+
+  // Magnet head: a black printed frame around the motor, open at the rotor.
+  const head=part('ARM_L5_HEAD');
+  for(const side of [-1,1]) {
+    const y0=side*45,y1=side*53;
+    tube(head,[400,y0,700],[400,y1,700],37,37,black);
+    const ya=Math.min(y0,y1),yb=Math.max(y0,y1);
+    slab(head,[400,ya,722],[596,yb,734],black);
+    slab(head,[400,ya,666],[596,yb,678],black);
+    for(const x of [506,590]) slab(head,[x-6,ya,678],[x+6,yb,722],black);
+    tube(head,[400,y1,700],[400,y1+side*2,700],12,12,steel,20);
+    tube(head,[596,side*40,700],[706,side*40,700],5,5,black,12);
+  }
+  for(const z of [668,732])for(const x of [452,580]) slab(head,[x-16,-49,z-4],[x+16,49,z+4],black);
+  slab(head,[452,-22,678],[516,22,722],motor);
+  tube(head,[444,0,700],[452,0,700],19,19,steel);
+  tube(head,[516,0,700],[566,0,700],5,5,steel,12);
+  slab(head,[566,-45,670],[596,45,730],black);
+  const nose=new THREE.Mesh(new THREE.TorusGeometry(40,5,10,40),black);nose.position.set(706,0,700);nose.rotation.y=Math.PI/2;head.add(nose);
+
+  for(const group of Object.values(parts)){batchStatic(THREE,group);group.matrixAutoUpdate=false;}
+  return parts;
 }
 
 /**
@@ -228,7 +312,8 @@ export async function createServicer(THREE) {
   rod(THREE,body,[.55,.67,.46],[.55,.85,.46],.045,m.metal);
   const installation=new THREE.Group();installation.position.y=.74;installation.rotation.z=-.35;group.add(installation);
   const arm=new THREE.Group();arm.scale.setScalar(.0038);arm.rotation.x=-Math.PI/2;installation.add(arm);
-  const components=await loadArm(THREE);
+  const components=buildLabArm(THREE);
+  components.ARM_L6_ROTOR=await loadRotor(THREE);
   for(const part of Object.values(components))arm.add(part);
   const tip=new THREE.Object3D();tip.name='Magnet tip reference';tip.position.set(679,0,700);components.ARM_L6_ROTOR.add(tip);
   // Small schematic pole markers sit on opposite transverse faces of the supplied rotor.
@@ -276,6 +361,6 @@ export async function createServicer(THREE) {
       group.updateMatrixWorld(true);return out.set(0,0,1).transformDirection(components.ARM_L6_ROTOR.matrixWorld);
     }
   };
-  group.userData={kind:'illustrative-orbital-installation',suppliedCadComponents:7,groundSupportOmitted:true,poseIsIllustrative:true};
+  group.userData={kind:'illustrative-orbital-installation',suppliedCadComponents:1,armModeledFromLabHardware:true,poseIsIllustrative:true};
   return result;
 }
